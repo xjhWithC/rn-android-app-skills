@@ -14,8 +14,8 @@
  *      `out !== false` 判成通过，汇总照样打"全部门禁通过"。
  *   2. 设备层未启用时**不计入层数**，汇总打 "N/N 层"并注明未启用，绝不打印"全部"。
  */
-import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IS_WIN, run } from '../lib/env.mjs';
 
@@ -53,6 +53,46 @@ function step(name, fn) {
 }
 
 const npx = IS_WIN ? 'npx.cmd' : 'npx';
+
+/* 前置 · UI 字面量扫描 -----------------------------------------------------
+   硬规则 1「颜色/间距/字号/圆角一律走 token」原来只有 workflow 里一句 grep，
+   而且模板自己就违反（fontSize: 18 / elevation: 2 / shadowOpacity: 0.06 …）。
+   这里做成硬门禁：src/ui 下这些样式属性的数值必须是 0 / 1，或者来自 token 表达式。 */
+const LITERAL_KEYS =
+  /^\s*(?:fontSize|lineHeight|borderRadius|borderWidth|elevation|shadowRadius|shadowOpacity|shadowOffsetY|margin(?:Top|Bottom|Left|Right|Vertical|Horizontal)?|padding(?:Top|Bottom|Left|Right|Vertical|Horizontal)?|gap|top|bottom|left|right|width|height)\s*:\s*(-?\d+(?:\.\d+)?)\s*,?\s*$/;
+
+step('前置 · UI 字面量扫描（src/ui 的样式数值必须来自 token）', () => {
+  const uiDir = join(project, 'src', 'ui');
+  if (!existsSync(uiDir)) {
+    throw new Error('找不到 src/ui：目录结构被改了，这条判据无法判定');
+  }
+  const hit = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!entry.name.endsWith('.tsx')) continue;
+      readFileSync(full, 'utf8').split('\n').forEach((line, index) => {
+        const match = LITERAL_KEYS.exec(line);
+        if (!match) return;
+        if (match[1] === '0' || match[1] === '1') return; // 0/1 是结构性数值，不算"样式决定"
+        hit.push(`${relative(project, full)}:${index + 1}  ${line.trim()}`);
+      });
+    }
+  };
+  walk(uiDir);
+  if (hit.length) {
+    throw new Error(
+      'src/ui 出现裸数值（硬规则 1：颜色/间距/字号/圆角必须来自 token）：\n  '
+      + hit.join('\n  ')
+      + '\n  处置：值挪进 design/tokens.json → 重跑 node scripts/tokens.mjs → 引用 cardTokens / borderTokens / componentTokens。',
+    );
+  }
+  return 'src/ui 无裸数值';
+});
 
 /* 1. 类型 ---------------------------------------------------------------- */
 step('1/4 TypeScript 类型检查（tsc --noEmit）', () => {

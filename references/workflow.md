@@ -46,7 +46,7 @@ App.tsx                        ← 组装：水合 → 渲染 → 变更落盘
 判据：
 - `npx tsc --noEmit` 0 error
 - `domain/` 里**没有任何** `import ... from 'react-native'`
-- 每个组件文件不出现颜色/间距字面量（grep `#[0-9a-fA-F]{6}` 应为 0 命中）
+- 每个组件文件不出现颜色/间距/字面量 —— **已由 `check_all` 前置步固化**，不用手工 grep（它扫 `src/ui` 的 fontSize/lineHeight/borderRadius/borderWidth/elevation/shadow*/margin/padding/width/height/gap，`0`/`1` 放行）
 
 ## 3. 先写 domain 单测，再写 UI
 

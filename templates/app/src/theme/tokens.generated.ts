@@ -1,7 +1,7 @@
 /**
  * AUTO-GENERATED FILE - DO NOT EDIT.
  * Source: design/tokens.json (v2)
- * Regenerate: node tools/gen_tokens.mjs
+ * Regenerate: node scripts/tokens.mjs
  */
 
 export const palette = {
@@ -70,9 +70,15 @@ export const cardTokens = {
   shadowOffsetY: 2,
   shadowBlur: 10,
   shadowOpacity: 0.06,
+  elevation: 2,
+} as const;
+
+export const borderTokens = {
+  width: 1.5,
 } as const;
 
 export const componentTokens = {
   dot: { size: 10 },
+  checkMark: { size: 18 },
   dayCell: { size: 18, gap: 4, radius: 5 },
 } as const;

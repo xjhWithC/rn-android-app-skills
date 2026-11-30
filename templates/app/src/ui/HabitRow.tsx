@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
+  borderTokens,
+  cardTokens,
   colors,
   habitColors,
   radius,
@@ -65,11 +67,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    elevation: 2,
+    elevation: cardTokens.elevation,
     shadowColor: colors.textPrimary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
+    shadowOffset: { width: 0, height: cardTokens.shadowOffsetY },
+    shadowOpacity: cardTokens.shadowOpacity,
+    shadowRadius: cardTokens.shadowBlur,
   },
   topRow: {
     flexDirection: 'row',
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
     width: checkSize,
     height: checkSize,
     borderRadius: checkSize / 2,
-    borderWidth: 1.5,
+    borderWidth: borderTokens.width,
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
@@ -108,7 +110,7 @@ const styles = StyleSheet.create({
   },
   checkMark: {
     color: colors.onAccent,
-    fontSize: 18,
+    fontSize: componentTokens.checkMark.size,
     fontWeight: '700',
   },
   bottomRow: {

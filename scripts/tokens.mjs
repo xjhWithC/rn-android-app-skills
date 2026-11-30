@@ -45,6 +45,8 @@ const spacing = entries(L3.spacing ?? {}).map(([k, v]) => [k, Number(v)]);
 const radius = entries(L3.radius ?? {}).map(([k, v]) => [k, Number(v)]);
 const type = L3.type ?? {};
 const card = L3.card ?? {};
+const border = L3.border ?? { width: 1.5 };
+const checkMark = L3.checkMark ?? { size: 18 };
 const dot = L3.dot ?? { size: 10 };
 const dayCell = L3.dayCell ?? { size: 18, gap: 4, radius: 5 };
 
@@ -86,10 +88,16 @@ export const cardTokens = {
   shadowOffsetY: ${card.shadowOffsetY ?? 2},
   shadowBlur: ${card.shadowBlur ?? 10},
   shadowOpacity: ${card.shadowOpacity ?? 0.06},
+  elevation: ${card.elevation ?? 2},
+} as const;
+
+export const borderTokens = {
+  width: ${border.width ?? 1.5},
 } as const;
 
 export const componentTokens = {
   dot: { size: ${dot.size} },
+  checkMark: { size: ${checkMark.size} },
   dayCell: { size: ${dayCell.size}, gap: ${dayCell.gap}, radius: ${dayCell.radius} },
 } as const;
 `;
