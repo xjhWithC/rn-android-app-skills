@@ -158,7 +158,10 @@ function TodayScreen() {
 function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.bg} />
+      {/* API 35+ 起强制 edge-to-edge，StatusBar 的 backgroundColor 已失效（文档原文：
+          deprecated in API level 35 and setting it will have no effect）。
+          状态栏底色由根 View 的 background + insets 决定，不要再传 backgroundColor。 */}
+      <StatusBar barStyle="dark-content" />
       <TodayScreen />
     </SafeAreaProvider>
   );

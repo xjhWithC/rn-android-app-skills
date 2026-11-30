@@ -84,7 +84,8 @@ edgeToEdgeEnabled=true
 
 ```tsx
 <SafeAreaProvider>
-  <StatusBar barStyle="dark-content" backgroundColor={colors.bg} />
+  {/* API 35+ 下 backgroundColor 无效，别写；底色靠根 View + insets */}
+  <StatusBar barStyle="dark-content" />
   <Screen />   {/* 内部：paddingTop: insets.top */}
 </SafeAreaProvider>
 ```
