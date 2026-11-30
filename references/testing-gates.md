@@ -62,7 +62,9 @@ node scripts/gates/device.mjs \
 
 三个判据：
 1. `mCurrentFocus` 里是该包（没崩、没被盖）
-2. 树里含全部期望文案（`text` 与 `content-desc` 都算）
+2. 树里含全部期望文案（`text` 与 `content-desc` 都算）。**默认按子串匹配**：
+   Compose 会把子节点文案合并进父节点，RN 的 `content-desc` 也可能拼接，用完全相等会把
+   "看得见、读不到"误判成缺失；确实要严格相等时加 `--expect-exact`
 3. 截图落盘（给人看，但**不是判据**）
 
 ### 坑：不同框架暴露位置不同
