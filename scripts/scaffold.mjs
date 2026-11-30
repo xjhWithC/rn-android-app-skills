@@ -15,7 +15,7 @@
  * 设计约束：不写死盘符；模板来自 skill 自身 templates/ 目录；只用 Node 标准库。
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IS_WIN, findAndroidSdk, findJavaHome, run, runOrThrow, subdirs } from './lib/env.mjs';
 
@@ -53,11 +53,24 @@ console.log(`\n[scaffold] 目标：${target}\n[scaffold] 应用名：${name}   �
 /* --------------------------- 0. 目标目录预检 ---------------------------- */
 if (existsSync(target) && readdirSync(target).length > 0) {
   if (!force) {
-    console.error(`目标目录已存在且非空：${target}\n  用 --force 覆盖，或换一个 --dir`);
+    console.error(`目标目录已存在且非空：${target}\n  用 --force 覆盖（旧目录会被改名备份，不会直接删），或换一个 --dir`);
     process.exit(2);
   }
-  rmSync(target, { recursive: true, force: true });
-  console.log('[scaffold] --force：已清空旧目录');
+  /* 护栏：删源码是不可逆操作，这几种情况一律拒绝 */
+  const resolved = resolve(target);
+  const cwd = resolve(process.cwd());
+  const selfRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  if (resolved === cwd || cwd.startsWith(resolved + sep) || resolved === selfRoot || dirname(resolved) === resolved) {
+    console.error(
+      `[scaffold] 拒绝 --force：目标 ${resolved} 是当前目录 / 其父级 / 技能包根 / 盘符根。\n` +
+      '  换一个 --dir（例如 ../my-app），或先把要保留的内容手动备份出去。',
+    );
+    process.exit(2);
+  }
+  /* 不再 rmSync：改名到带时间戳的备份，误操作可回滚 */
+  const backup = `${resolved}.bak-${Date.now()}`;
+  renameSync(resolved, backup);
+  console.log(`[scaffold] --force：旧目录已改名备份到 ${backup}（不直接删除）`);
 }
 mkdirSync(parent, { recursive: true });
 

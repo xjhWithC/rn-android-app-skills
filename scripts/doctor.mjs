@@ -30,8 +30,8 @@ const JSON_OUT = argv.includes('--json');
 const STRICT = argv.includes('--strict');
 
 const RN_VERSION = '0.81.6';
-const NEED_PLATFORM = '35';
-const NEED_BUILD_TOOLS = '35';
+const NEED_PLATFORM = '36';
+const NEED_BUILD_TOOLS = '36.0.0';
 const PREFERRED_NDK = ['27.1', '27.0'];
 
 const R = reporter(`RN 安卓环境体检（目标 RN ${RN_VERSION}）`);
