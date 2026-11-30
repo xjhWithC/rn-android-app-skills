@@ -93,9 +93,10 @@ if (!sdk) {
   if (hit) {
     R.pass('NDK', `${hit}；scaffold 会把它写进 android/build.gradle 的 ndkVersion`);
   } else if (ndks.length) {
-    R.warn('NDK', `装了 [${ndks.join(', ')}]，但没有 27.x；RN 0.81 默认要 27.1.12297006，scaffold 会自动对齐到其中一个`);
+    R.warn('NDK', `装了 [${ndks.join(', ')}]，但没有 27.x；RN 0.81 默认要 27.1.12297006。`
+      + ' 注意：27.x 只保证能编，16 KB 页对齐要 NDK r28+ 或显式 -Wl,-z,max-page-size=16384（Play 2025-11-01 起强制）');
   } else {
-    R.fail('NDK', '一个都没有：sdkmanager "ndk;27.1.12297006"（或 27.0.12077973）');
+    R.fail('NDK', '一个都没有：sdkmanager "ndk;27.1.12297006"；要满足 16 KB 页对齐请装 r28+');
   }
 
   const adb = adbPath(sdk);

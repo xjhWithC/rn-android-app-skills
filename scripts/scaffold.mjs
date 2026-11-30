@@ -145,7 +145,17 @@ const patchFile = (path, fn, label) => {
 // 3.1 NDK：把模板里的版本换成这台机器真实装了的版本
 const { sdk: sdkPath } = findAndroidSdk();
 const ndks = sdkPath ? subdirs(join(sdkPath, 'ndk')) : [];
-const pickNdk = ndks.find(v => v.startsWith('27.1')) ?? ndks.find(v => v.startsWith('27.')) ?? ndks[0];
+const pickNdk = ndks.find(v => v.startsWith('27.1')) ?? ndks.find(v => v.startsWith('27.'));
+if (!pickNdk) {
+  /* 不再 fallback 到 ndks[0]：那会把 26.x/21.x 这类未验证版本写进 ndkVersion，
+     编出来的 .so 可能不满足 16 KB 页对齐（Play 2025-11-01 起上传即拒）。 */
+  console.error(
+    `[scaffold] 拒绝继续：找不到 NDK 27.x（已装：[${ndks.join(', ') || '无'}]）。\n`
+    + '  装一个 27.1：sdkmanager "ndk;27.1.12297006"\n'
+    + '  要满足 16 KB 页对齐（上架必需），请改用 NDK r28+，或对 27.x 显式加 -Wl,-z,max-page-size=16384。',
+  );
+  process.exit(2);
+}
 patchFile(
   join(target, 'android', 'build.gradle'),
   src => (pickNdk ? src.replace(/ndkVersion\s*=\s*"[^"]*"/, `ndkVersion = "${pickNdk}"`) : src),

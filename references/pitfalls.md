@@ -18,8 +18,13 @@ $env:ANDROID_AVD_HOME = "$env:USERPROFILE\.android\avd"
 
 **症状**：`[CXX1101] NDK at ... did not have a source.properties`，或 `No version of NDK matched the requested version 27.1.12297006`。
 **根因**：RN 0.81 模板把 `ndkVersion` 写死 27.1.12297006，机器上只有 27.0.x。
-**改法**：`android/build.gradle` 的 `ext.ndkVersion` 改成机器上真有的版本（`ls $ANDROID_HOME/ndk`）。App 层没有自写 C++ 时，27.0 完全够用。
-**判据**：`./gradlew assembleDebug` 通过，且 `doctor` 的 `NDK` 行是 PASS。
+**改法**：`android/build.gradle` 的 `ext.ndkVersion` 改成机器上真有的版本（`ls $ANDROID_HOME/ndk`）。
+**注意 16 KB 对齐**：27.x 能把工程编出来，但**不满足 Play 的上架要求**——
+官方口径是 [NDK r28 及更高版本默认编 16 KB 对齐](https://developer.android.google.cn/guide/practices/page-sizes)，r27 及更低必须显式加
+`-Wl,-z,max-page-size=16384`（用 CMake 时加 `-Wl,-z,common-page-size=16384`）。
+Play 自 **2025-11-01** 起对 targetSdk 35+ 的应用强制，且**在上传时检查**，不过就是直接拒包。
+**判据**：`./gradlew assembleDebug` 通过，**且** `zipalign -c -p -v 4 app-release.apk` 对齐检查通过
+（新工具链可用 `zipalign -c -P 16 -v 4`）。
 
 ## 3. 生成工程后 `java/com/com.example.app/` 这种怪目录
 

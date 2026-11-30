@@ -94,7 +94,7 @@ version: 1.0
 | S4 | token 生成 | `tokens.mjs --check` 一致 |
 | S5 | 单测 | `jest` 全绿 |
 | S6 | 设备自证 | 窗口聚焦 + 文案断言 + 截图 |
-| S7 | release 出包 | APK 内含 `assets/index.android.bundle` 与 `lib/arm64-v8a` |
+| S7 | release 出包 | APK 内含 `assets/index.android.bundle` 与 `lib/arm64-v8a`；**并且** 16 KB 页对齐检查通过（`zipalign -c -p -v 4 app-release.apk`，新工具链用 `-P 16`）——Play 自 2025-11-01 起对 targetSdk 35+ 在上传时强制，不过直接拒包 |
 | S8 | 交付说明 | 签名/ABI/安装方式写进 README |
 
 ## 门禁顺序（不能倒）
