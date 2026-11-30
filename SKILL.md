@@ -112,7 +112,7 @@ tsc --noEmit → jest → token 对账 → 设备断言
 | `node scripts/doctor.mjs [--strict] [--json]` | 跨平台体检（Node/JDK/SDK/NDK/ABI/AVD/网络） | FAIL=0 |
 | `node scripts/scaffold.mjs --dir ../app --name X --pkg com.x.y [--build]` | 生成可运行工程 | 出 `App.tsx`/`src/`/补丁报告；`--build` 出 APK |
 | `node scripts/tokens.mjs --project ../app [--check]` | token 单一真源 → TS | `--check` 无漂移 |
-| `node scripts/gates/check_all.mjs --project ../app [--device …]` | 三层门禁 | 全 PASS |
+| `node scripts/gates/check_all.mjs --project ../app [--device …]` | 三层门禁 | 全 PASS。**设备层未加 `--device` 时不计入层数**，汇总会写"N/N 层"并注明未启用，不会打"全部"；缺 `design/tokens.json` 直接 FAIL（不再"跳过即通过"） |
 | `node verify.mjs` | 技能包自检 | 无问题 |
 
 ## 诚实边界
